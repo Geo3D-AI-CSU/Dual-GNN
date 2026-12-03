@@ -9,19 +9,13 @@ The proposed Dual-GNN framework effectively expresses fault-induced geological d
 
 # Code Description
 This document comprises the core source code for graph neural network modelling methods and small scripts for data processing procedures.
-## tool
-Scripts for data pre-processing and post-processing
-## output
-Functions related to model output and image generation
 ## model
 Model Configuration Class
 ## input
 Function for processing input data
+## output
+Functions related to model output and image generation
 ## loss
 Loss function
 ## train
 Training Script and Parameter Configuration
-## utils
-Metric calculations and mathematical functions referenced within other scripts
-## environment
-This code environment has been configured within the pyg container on the Geo_ML server and is ready for direct invocation.
