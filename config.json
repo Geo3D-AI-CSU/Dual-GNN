@@ -1,0 +1,49 @@
+{
+  "models": [
+    "M3"
+  ],
+  "model_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "split_seed": 42,
+  "split_ratios": [
+    0.8,
+    0.1,
+    0.1
+  ],
+  "node_file": "../Data/combined_mesh.node",
+  "ele_file": "../Data/combined_mesh.ele",
+  "vtk_file": "../Data/F1.vtk",
+  "stratigraphic_column_file": "./stratigraphic_column.json",
+  "is_gradient": false,
+  "use_fault_features": true,
+  "num_classes": 13,
+  "m3_edge_betas": [
+    0.25,
+    0.5,
+    0.75
+  ],
+  "m3_edge_taus": [
+    200.0,
+    350.0,
+    500.0
+  ],
+  "epochs": 300,
+  "hidden_channels": 128,
+  "embedding_channels": 64,
+  "heads": 2,
+  "dropout": 0.0,
+  "lr": 0.01,
+  "weight_decay": 0.01,
+  "lr_decay": 0.8,
+  "scheduler_patience": 10,
+  "orientation_weight": 1.0,
+  "device": "auto",
+  "save_predictions": true,
+  "compress_predictions": true,
+  "result_dir": "./Result/M3"
+}
