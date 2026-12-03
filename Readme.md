@@ -1,21 +1,20 @@
 # Objective
-Implicit interpolation methods represent geological interfaces as isosurfaces of a scalar field, effectively capturing the continuity and structural attitude of conformable strata. However, they struggle to represent geological discontinuities, such as those associated with unconformities, faults, and intrusive rocks. Conversely, lithostratigraphic classification approaches, which frame 3D geological modeling as a classification task, can readily represent these discontinuities but often fail to preserve the inherent continuity of stratigraphic units. Consequently, a significant challenge remains in balancing stratum continuity with geological discontinuities in complex setting. 
+Three-dimensional lithological modelling requires both continuity within stratigraphic units and clear delineation of geological contacts. In a tetrahedral mesh, spatially adjacent nodes may belong to different units, and averaging their features can blur the predicted boundaries. The Dual-GNN model uses a learned stratigraphic scalar field to guide how neighbouring nodes exchange information during lithological classification.
 # Methods
-To address this, we propose a dual-task graph neural network (GNN) framework, introducing a topology-aware boundary sampling strategy to preserve line structural information from geological maps. By incorporating boundaries, attitudes, and lithostratigraphic points into a tetrahedron mesh as an input graph of GNN, the method simultaneously performs lithostratigraphic classification and implicit interpolation. 
+A tetrahedral mesh defines the input graph. Each node is represented by its normalised coordinates and a binary feature indicating its side of the mapped fault. A three-layer graph attention network, termed ScalarGNN, first predicts a continuous scalar value at each node from interface and orientation observations. The predicted scalar values is then mapped to a continuous stratigraphic position using internal interface values. These positions determine edge weights, with greater weight assigned to neighbours at similar stratigraphic positions. The weights are normalised over incoming edges and applied in the first layer of a three-layer LithoGNN classifier, which predicts  lithological units at each node.
 # Results 
-Experimental results demonstrate that a configuration using a graph attention network (GAT) for interpolation and a graph sample and aggregate (GraphSAGE) network for classification, along with fault encoding, delivers optimal performance. Application to a real-world case study in the Lingnian area of Guangxi, China, and comparison with Hermite radial basis function (HRBF) interpolation, show that our method exhibits superior robustness in complex geological settings. 
+ Experimental results show that the best performance is achieved by using a Graph Attention Network (GAT) for interpolation, scalar value edge-weighting guidance for lithological classification, and a Graph Sampling and Aggregation (GraphSAGE) network for classification. When this method was applied to a real-world case study in the Lingnian area of Guangxi, China, and compared with the Helmholtz Radial Basis Function (HRBF) interpolation method, it was found that our method exhibited greater robustness in complex geological environments.
 # Conclusions
-The proposed Dual-GNN framework effectively expresses fault-induced geological discontinuities while preserving the continuity of conformable strata. It enables the one-shot reconstruction of stratigraphic solid models under complex conditions, thereby extending the capabilities of current GNN-based geological modeling methods.
-
+The ablation results support using scalar-field-derived edge weights to guide lithological classification in the studied geological setting. The Dual-GNN model produces both a continuous Level field for stratigraphic interpretation and a discrete three-dimensional lithological model on the same mesh.
 # Code Description
 This document comprises the core source code for graph neural network modelling methods and small scripts for data processing procedures.
 ## model
-Model Configuration Class
+models.py defines ScalarGAT and LithoGraphSAGE. scalar_edge_weights.py converts predicted Level values into continuous stratigraphic positions and computes the edge-weighted neighbour features used by the first GraphSAGE layer.
 ## input
-Function for processing input data
+input_graph_data.py reads the mesh and geological observations or loads a cached graph. compute_fault_zone_feature.py derives the fault-side feature from F1.vtk. data_split.py assigns labelled nodes to training, validation and test subsets, and Normalizer.py fits the scalar value transformation using training labels. stratigraphic_column.json specifies the lithological units and their interface values.
 ## output
-Functions related to model output and image generation
+utils.py computes regression and classification metrics and exports node coordinates, predicted Level values and predicted lithology labels. 
 ## loss
-Loss function
+ScalarGAT is trained with the sum of the Level mean squared error and an orientation loss. loss_fn.py estimates the local gradient of the predicted scalar field and measures its agreement with observed orientations. LithoGraphSAGE is trained with multiclass cross-entropy.
 ## train
-Training Script and Parameter Configuration
+train.py controls the two-stage training workflow, selects checkpoints by validation loss and tunes the edge-weight parameters on the validation set. config.json specifies the input paths, data split, random seeds, training settings, edge-weight candidates and output directory.
